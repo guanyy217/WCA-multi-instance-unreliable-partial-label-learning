@@ -1,102 +1,79 @@
-"""Reproduce the three CRC-SIFT sensitivity points from the ICME manuscript."""
+"""Recompute the three MNIST-MIPL r3 points in ICME Figure 3."""
 import argparse
 import csv
-import hashlib
+from itertools import accumulate
 import json
 from pathlib import Path
+import statistics
 
 import numpy as np
-from scipy.io import loadmat
 import torch
 
-import crc_kernel as model
 from digest import sha256_array
-import frozen_user_io as data_io
-from prepare_data import read_prepared_hashes
-
-BASE = Path(__file__).parent
-DATA = BASE / "data"
+from encoder import seed_everything
+from wca import GraphSetting, graph_predict, tensors
 
 
-def verify(path, sha):
-    if hashlib.sha256(path.read_bytes()).hexdigest() != sha:
-        raise ValueError(f"Input file mismatch: {path.name}")
-
-
-@torch.no_grad()
-def run(bags, plan, fold, output):
-    train, test = data_io.load_fold_indices(str(DATA / f"{fold:02}_index.mat"), len(bags))
-    candidates = data_io.load_candidate_labels(str(DATA / f"{fold:02}_00.mat"), train)
-    meta = plan["folds"][str(fold)]
-    for k, a in (("train", train), ("test", test), ("mask", candidates.astype(bool))):
-        if sha256_array(a) != meta[k]:
-            raise ValueError(f"Fold {fold} {k} changed")
-    views = data_io.preprocess_data(bags, train, normalize=True)
-    if sha256_array(torch.cat(views, 0).numpy()) != meta["features"]:
-        raise ValueError("Standardized features differ from the archive")
-    x, mask = data_io.pad_bags([views[i] for i in train])
-    query, query_mask = data_io.pad_bags([views[i] for i in test])
-    x, mask, query, query_mask = (z.cuda() for z in (x, mask, query, query_mask))
-    observed = torch.tensor(candidates[None], device=x.device, dtype=torch.float32)
-    widths = sorted({k for k, _, _ in plan["params"]})
-    train_rank = model.rank_bank(x, mask, x, mask, widths, True)
-    query_rank = model.rank_bank(x, mask, query, query_mask, widths, False)
-    predictions = {}
-    for k in widths:
-        w = model.weights(train_rank[k], mask, len(x), k, True)
-        v = model.weights(query_rank[k], query_mask, len(x), k, False)
-        for width, temperature, depth in plan["params"]:
-            if width != k:
-                continue
-            torch.manual_seed(0)
-            for scores in model.multi(w, v, mask, query_mask, observed, temperature, depth):
-                if not torch.isfinite(scores).all():
-                    raise ValueError(f"Nonfinite prediction in fold {fold}")
-            key = f"graph_k{k}_T{temperature:g}_D{depth}"
-            predictions[key] = scores[0].argmax(dim=1).cpu().numpy()
-        del w, v
-    np.savez_compressed(output / f"fold{fold:02}.npz", test=test, **predictions)
+DATA = Path(__file__).resolve().parent / "data"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=Path("runs/crc-sift"))
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--fold", type=int, choices=range(1, 11))
+    parser.add_argument("--out", type=Path, default=Path("runs/mnist-r3"))
     args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
-    torch.manual_seed(0)
-    torch.cuda.manual_seed_all(0)
-    torch.backends.cudnn.deterministic = True
-    torch.backends.cudnn.benchmark = False
-    torch.use_deterministic_algorithms(True)
-    plan = json.loads((DATA / "inputs.json").read_text(encoding="utf8"))
-    data_hashes = read_prepared_hashes(DATA, plan)
-    for name, digest in plan["code_sha256"].items():
-        verify(BASE / name, digest)
-    for name, digest in data_hashes.items():
-        if name == "evaluation_labels.mat":
-            continue
-        verify(DATA / name, digest)
-    source = DATA / "CRC-SIFT.mat"
-    bags = model.load_mipl_data(str(source))
-    folds = range(1, 11) if args.fold is None else (args.fold,)
-    for fold in folds:
-        run(bags, plan, fold, args.out)
-    label_file = DATA / "evaluation_labels.mat"
-    verify(label_file, data_hashes[label_file.name])
-    truth = loadmat(label_file, variable_names=["y"])["y"].ravel()
-    with (DATA / "expected.csv").open(encoding="utf-8-sig", newline="") as stream:
-        reference = list(csv.DictReader(stream))
-    for row in reference:
-        for fold in folds:
-            with np.load(args.out / f"fold{fold:02}.npz", allow_pickle=False) as result:
-                correct = int(np.count_nonzero(truth[result["test"]] == result[row["config"]]))
-                if correct != int(row[f"fold{fold}"]):
-                    raise ValueError(f"Fold {fold}, {row['config']}, got {correct} correct")
-        if args.fold is None:
-            print(row["config"], f"{float(row['mean_pct']):.2f}%", "PASS")
+    plan = json.loads((DATA / "mnist_r3_protocol.json").read_text(encoding="utf-8"))
+    seed_everything(plan["seed"])
+    with np.load(DATA / "mnist_r3_features.npz", allow_pickle=False) as arrays:
+        features, sizes, candidates = arrays["X"], arrays["sizes"], arrays["candidates"]
+    if sha256_array(features) != plan["features_sha256"]:
+        raise ValueError("Unexpected feature representation")
+    if (len(sizes) != plan["bag_count"] or not np.all(sizes > 0) or sizes.sum() != len(features)
+            or candidates.shape != (plan["bag_count"], plan["classes"])):
+        raise ValueError("Unexpected bags or candidate dimensions")
+    bags = np.split(features, list(accumulate(sizes[:-1])))
+    configs = [GraphSetting(*param) for param in plan["parameters"]]
+    folds = [row for row in plan["folds"] if args.fold is None or row["fold"] == args.fold]
+    args.out.mkdir(parents=True, exist_ok=False)
+    for row in folds:
+        i = row["fold"]
+        test = np.array(row["test_ids"], dtype=np.int64)
+        train = np.setdiff1d(np.arange(len(bags), dtype=np.int64), test)
+        for field, a in (("test", test), ("train", train), ("candidate", candidates[train].astype(bool))):
+            if sha256_array(a) != row[field + "_sha256"]:
+                raise ValueError(f"Fold {i} {field} differs from the paper")
+        x, mask, query, query_mask = tensors(bags, train, test, plan["normalize"], args.device)
+        observed = torch.as_tensor(candidates[train], dtype=torch.float32, device=args.device)
+        predicted = graph_predict(x, mask, query, query_mask, observed, configs)
+        results = {name: pred.cpu().numpy() for name, pred in predicted.items()}
+        np.savez_compressed(args.out / f"fold{i:02}.npz", test=test, **results)
+        print(f"Fold {i}: predictions saved", flush=True)
+
+    # The learner never opens the separate scoring labels.
+    labels = np.load(DATA / "mnist_r3_evaluation_labels.npy", allow_pickle=False)
+    results = []
+    for row in folds:
+        i = row["fold"]
+        with np.load(args.out / f"fold{i:02}.npz", allow_pickle=False) as archive:
+            truth = labels[archive["test"]]
+            for config in configs:
+                count = int(np.count_nonzero(archive[config.name] == truth))
+                reference = plan["reference_correct"][config.name][i-1]
+                results.append(dict(fold=i, config=config.name, correct=count, n=len(truth),
+                                    reference=reference, match=count == reference))
+    with (args.out / "scores.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(results[0]))
+        writer.writeheader()
+        writer.writerows(results)
+    mismatches = [r for r in results if not r["match"]]
+    if mismatches:
+        raise ValueError(f"{len(mismatches)} results differed from the paper: {mismatches}")
+    for c in configs:
+        values = [100 * r["correct"] / r["n"] for r in results if r["config"] == c.name]
+        print(f"{c.name}: {statistics.mean(values):.2f}% ({len(values)} matched splits)")
 
 
 if __name__ == "__main__":

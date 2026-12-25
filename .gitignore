@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 runs/
+*.zip
 data/*.mat
-data/prepared_sha256.json
-RELEASE_FILES.txt
+data/*.npz
+data/*.npy
+MNIST_MIPL_r3.mat

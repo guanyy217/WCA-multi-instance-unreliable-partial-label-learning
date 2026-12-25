@@ -1,5 +1,7 @@
-# Data source
+# MNIST-MIPL r3
 
-CRC-MIPL-SIFT is the SIFT representation of the colorectal tissue dataset introduced by Wei Tang, Weijia Zhang and Min-Ling Zhang in *Disambiguated Attention Embedding for Multi-Instance Partial-Label Learning* (NeurIPS 2023). [Original paper](https://proceedings.neurips.cc/paper_files/paper/2023/hash/b1917a4bcfab403c3cdd6c6bbaf9fda0-Abstract-Conference.html) · [Academic-use data and terms](https://palm.seu.edu.cn/zhangml/Resources.htm)
+The bagged MNIST example is distributed by Wei Tang, Weijia Zhang and Min-Ling Zhang, *Disambiguated Attention Embedding for Multi-Instance Partial-Label Learning* (NeurIPS 2023). [Authors' dataset page and academic-use terms](https://palm.seu.edu.cn/zhangml/Resources.htm) · [Original paper](https://proceedings.neurips.cc/paper_files/paper/2023/hash/b1917a4bcfab403c3cdd6c6bbaf9fda0-Abstract-Conference.html)
 
-The author-hosted file supplies the 7,000 bags and original candidate sets. At zero omission those candidate sets match the archive. The study's own ten stratified 70/30 splits are listed as test IDs in `data/test_splits.json`. The setup script preserves the original bag order and separates truth labels for scoring. The authors provide the dataset for academic use. The MIT license covers the WCA source files. Download the data under the original terms.
+Download the author's MNIST-MIPL archive and prepare its r3 variant. The source has 500 bags, 20,664 instances with 784 features, and five bag classes. This repository includes the study's ten 70/30 split indices and correct-count references. The author's dataset is subject to its academic-use terms. The software uses the MIT license.
+
+[The authors' r3 MAT file](https://raw.githubusercontent.com/tangw-seu/MIPLMA/774fe21cad5327e7b1e2e19c8ba76f8f2660fcfa/data/MNIST_MIPL/MNIST_MIPL_r3.mat)
