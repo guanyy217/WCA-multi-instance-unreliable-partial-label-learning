@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+runs/
+data/*.mat
+data/prepared_sha256.json
+RELEASE_FILES.txt

@@ -1,0 +1,123 @@
+{
+  "dataset": "CRC-SIFT",
+  "folds": {
+    "1": {
+      "features": "2d427332ee1a404811284ac8ce14d5390b992520fde10c13bd789f9be23bac78",
+      "mask": "7c45e51bfe923cf5a21cbf047f89ff7c54deb18b7d1e00bf09f99ce251d25a81",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "ede48de406fa98dd693f957e0d87946b16d9b135bf99ed996b3e017c8dd72673",
+      "train": "211f3ae5a639a9c8168fd85e14d8b16cb62930ae8d074525a009096e02c211ff"
+    },
+    "10": {
+      "features": "250632b33f5e9c8cda44a378e854e67f273e22894d1a2ccfc673c057826aa88e",
+      "mask": "aa1845c44b923e51278ac32812d8b0c1eceaa4e83083291533e6f05f7046730a",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "983f70dc9571a80c809f61c0343d83d4f62e79ab7db013cc63099143ca90c809",
+      "train": "ac71d495977dbb7cf9df318cfb2b9b6b1a0bebd810f687d7a004782778302f8c"
+    },
+    "2": {
+      "features": "2abb2ffc0347681257c2fbbd31f84a3b3eb1b2dc0644bfb0c90c6a9f945f2222",
+      "mask": "95342a36a337da494728983e0aaf594e978ac7bead02b7c27450d6fc42fdb579",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "fb8257156384e26a7ebe24e1003f4ddc763ca251041a5b378f3bf7a1a3637ba5",
+      "train": "cf29e83a112281814e2e52cea32723a8e5cf2c2dd62d564eee93e29587252a5b"
+    },
+    "3": {
+      "features": "5084b9e73e60cc4fafe9179d1b9dca71fa9dcf767843fa76f0c4e30d91fce15b",
+      "mask": "254e12b4bdb840eee43472419cfea4bc0dbce9302906e6add0b6b75c3f9a8fdb",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "ff46c95804a4d3bd2fda9f8952b6e71706de963488823e3968b709d4f18f5fd5",
+      "train": "1736777c0a58096cd2f13cc91f34bf70fb9fd703aa55c5cda4adc1b2a8a2462c"
+    },
+    "4": {
+      "features": "0f0d93a0328a0d3b8fa90486ecdb0254b088504304e41a4078845d4ff4d8bc67",
+      "mask": "beec0d4a6a19d6880bb34360aa1856f8d0f64050e9c5e84a0500782688694493",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "373f8cb335d52d2a45d7f2b1d3373f5434296c19065ae7ff2d5bee421b111193",
+      "train": "a9b8c95ba6e0cd8371930095501faac77cc17920f0f097b258313b0b340cc84b"
+    },
+    "5": {
+      "features": "d6a76a0e593992ea4751512cde04512f0353447a94a3779c04843a2ee46d04f2",
+      "mask": "e90d386ecdc01d94ed48f0cbd763c7534a46b70a90c98be9bff9c8a3705c76d6",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "c583138b3df174d4a668df62178fcdc091cc34a481853a6ee65c60682df262f7",
+      "train": "7ea17de9bfb805eb19c98e7e05f832d30d99f1a1c2bd778ada9892b3fdb4ad60"
+    },
+    "6": {
+      "features": "46520d291c484803b364f76dd3e14224724ec8c368cff55e0df88e1a1638a92b",
+      "mask": "c910ddb13137ca08f7cf7f0f72dc5805146006b9b5c8da11ae14a3d4a8d3c8b6",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "cdd00b270cba48e64d9df5f4cf0c6c03d9a82538ab751dc08e6755263cdea03d",
+      "train": "134d858dd98f696a6bd5d8a7d79b72fb0232891e94be7b994285226a4d7838f4"
+    },
+    "7": {
+      "features": "e12833da4b26841f10ad248fae0d7414beceb2e5d8563568d7d277494c03f245",
+      "mask": "8b2a89cfe7f5a5aed040ba05b33c65ad2af228d47382c883ea882eeca3d51ab3",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "e4ce5e4ee2ba54a28891f426001ff41c683a67028b3cb64717aacf614ee1977d",
+      "train": "6a13bf71b771a99f13406010b6ff8a14d89ad233b0d8b0e87b6ba8e859ce7ceb"
+    },
+    "8": {
+      "features": "12a38ff20b669caab0ce6c9af1191daf3df73cf0b29af6d3a6270454e6a13cec",
+      "mask": "2a16eced5605e0cc1a936a57c169c480528d881fe3b40780e35007877ce9c0e7",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "98b9b8b2d30d72e8a9a98a6dc051bc03ff77abb97ba1abbd66c27379919ecdc4",
+      "train": "b5fe22097543be22678b8dd2551e3e044b813679142d4bbcca37ab2f96aca33f"
+    },
+    "9": {
+      "features": "b4a49e6ef959d7f5314b2de97ebcb5c6711ef7447aa6f53192d596adcc2f07d5",
+      "mask": "cb6b38998eb1314778176492dae54a36a930bfb266d862646d571f112810d58c",
+      "normalize": true,
+      "ntest": 2100,
+      "ntrain": 4900,
+      "test": "f59263b0d57fd03a2d896ba5629912dfe7757ebe350191c3f9f35a5f7146b502",
+      "train": "778f4cea27fa4c33e365f142a0f353c8d637a9aaadaed12ce42597dee22939d4"
+    }
+  },
+  "gate": "For each setting all 2100 GPU top-1 predictions must equal its sealed grid96 fold-1 vector in the original ID order. No class collapse. Inspect the score and prediction counts per setting before continuing. Do not select settings by test results.",
+  "legacy": "868f81179978ba77cfbd4fd8ef3c8d56f761c4c02280ebd576c058fd0095353c",
+  "params": [
+    [
+      2,
+      1.0,
+      2
+    ],
+    [
+      64,
+      0.25,
+      2
+    ],
+    [
+      64,
+      2.0,
+      2
+    ]
+  ],
+  "rho": 0.0,
+  "seed": 0,
+  "source": "sjm_grid96_01/work/CRC-SIFT_01/graph",
+  "source_data_sha256": "c9a05b23f263363608f7e91ae489428890dc94c18fd69d68efc15302bdb98554",
+  "code_sha256": {
+    "crc_kernel.py": "9249ad78ac5fe537099c14e4782257309086d070d0dd88aeb25f2b03fa3ba2f7",
+    "digest.py": "e096eb6be684f68bd22f528d74de885239f3a40c591eedff60c8e1498bd253dd",
+    "frozen_user_io.py": "7cfbc0e1de9d4024fe10e6418c38a22c83a116d2db52b28ed2f29408619ad19d"
+  }
+}
