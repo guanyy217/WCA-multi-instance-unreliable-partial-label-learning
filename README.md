@@ -2,39 +2,35 @@
 
 Code for *Can Unreliable Candidate Labels Rank Multi-Instance Classifiers?*
 
-WCA ranks models by subtracting the chance agreement with candidate labels on other bags of the same candidate-set width. This repository includes the graph learner, candidate-supervised encoder, four-fold training-side model selection, and refitting of the selected configuration. True test labels enter the scorer after predictions have been saved.
+## Reproduce Figure 3 with CRC-SIFT
 
-## CRC-SIFT example
+This example uses one dataset, CRC-SIFT, at zero omission. It uses the ten original 70/30 splits. All 30 fold scores and prediction vectors were reproduced on a local Windows x64 computer with Python 3.9.25, PyTorch 2.0.1+cu118, and an NVIDIA RTX 4090 Laptop GPU.
 
-The example is the zero-omission CRC-SIFT condition using the manuscript's ten original 70/30 splits. Download [CRC-MIPL-SIFT.zip](https://palm.seu.edu.cn/zhangml/files/CRC-MIPL-SIFT.zip) from the [authors' academic resources](https://palm.seu.edu.cn/zhangml/Resources.htm). The repository supplies the experimental split IDs, source hashes, and reference scores. The input preparation command validates the author's file and all ten training, test, and observed-candidate hashes.
-
-The recorded environment is Linux, an NVIDIA CUDA GPU, PyTorch 2.8.0+cu128, NumPy 2.2.6, and SciPy 1.15.3.
-
-```bash
-python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
-python -m pip install -r requirements.txt
-python prepare_data.py CRC-MIPL-SIFT.zip
-PYTHONHASHSEED=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 python reproduce.py
-PYTHONHASHSEED=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 python reproduce_full.py
-```
-
-Both experiment commands accept `--fold 1` for the first outer split, and `--out` for a fresh output directory. `reproduce.py` runs the three fixed graph configurations from Figure 3. `reproduce_full.py` searches the full CRC grid on inner folds, refits on the outer training split, and compares each selection and test count with the archived reference.
-
-## Candidate grid and reference results
-
-| Component | Candidate settings |
-| --- | --- |
-| Graph | Neighborhood sizes 16, 32, and 64, temperature 1, propagation depths 1, 2, 4, and 6 |
-| Encoder | Temperature 1, 80 epochs, β=0.5, AdamW learning rate 0.001, weight decay 0.0001 |
-
-The archived full selection chose `encoder_T1_E80` on all ten CRC-SIFT splits, with mean accuracy 59.46%. [Archived selections and counts](data/selection_reference.json)
-
-| Fixed graph setting | Figure 3 accuracy (%) |
+| Configuration | Figure 3 mean accuracy (%) |
 | --- | ---: |
 | k=2, T=1, D=2 | 43.19 |
 | k=64, T=0.25, D=2 | 39.02 |
 | k=64, T=2, D=2 | 46.15 |
 
-The Figure 3 values were computed on the original AutoDL run and verified against its transferred output. The prepared inputs were checked against the archived experiment. The standalone model-selection entry point has archived reference values and is included for independent rerunning. [Figure 3 fold results](data/expected.csv)
+Run in the verified environment from the repository root.
 
-For your own data, use `wca.fit_predict` with training bags, binary observed candidate sets, query bags, and an ordered grid. `wca.paper_grid` defines the recorded search grids. Set `extended_encoder_rates=True` only when the protocol calls for the extended encoder grid. See [data citation and terms](DATA.md).
+```powershell
+python -m pip install torch==2.0.1+cu118 --index-url https://download.pytorch.org/whl/cu118
+python -m pip install -r requirements.txt
+$env:PYTHONHASHSEED = '0'
+$env:CUBLAS_WORKSPACE_CONFIG = ':4096:8'
+$env:OPENBLAS_NUM_THREADS = '1'
+curl.exe --location --fail --output CRC-MIPL-SIFT.zip https://palm.seu.edu.cn/zhangml/files/CRC-MIPL-SIFT.zip
+python prepare_data.py CRC-MIPL-SIFT.zip
+python reproduce.py
+```
+
+The example uses the [author-hosted archive](https://palm.seu.edu.cn/zhangml/files/CRC-MIPL-SIFT.zip) for academic use. If you already have the ZIP, proceed directly to `prepare_data.py`. The setup script checks the source hash and frozen inputs. See [data citation and terms](DATA.md). The fit reads features and candidate labels. The scorer opens the held-out labels after all predictions are on disk.
+
+Use `--fold 1` to run the first split, or `--out` to set a fresh output directory. The script checks the three accuracy counts per split before reporting success. [Paper reference counts](data/expected.csv) · [Local verification](data/local_figure3_verification.csv)
+
+## Learner and model-selection source
+
+The release also includes the graph learner, candidate-supervised encoder, width-adjusted candidate agreement, and four-fold training-side selection in `wca.py`. Use `wca.fit_predict` with training bags, observed candidate sets, query bags, and an ordered grid. `wca.paper_grid` records the candidate settings by dataset. On CRC-SIFT the graph grid uses k=16, 32, 64, T=1, and depths 1, 2, 4, 6. The encoder uses T=1, 80 epochs, β=0.5, AdamW learning rate 0.001, and weight decay 0.0001.
+
+`reproduce_full.py` is the independent model-selection and refitting entry point. Its archived selection is `encoder_T1_E80` on all ten splits, with mean accuracy 59.46%. In a local check with the archived PyTorch 2.11.0+cu128 libraries, the first split selected the same encoder and produced 1,246 correct predictions versus 1,235 in the archive. The locally verified paper example is the Figure 3 entry point above. [Archived selections](data/selection_reference.json)
