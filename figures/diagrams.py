@@ -213,7 +213,13 @@ def draw(out, family, desc, samples, audit):
         gap = 2.0
         span = 48
         step = (span + gap) / n
-        if rgb is None:
+        if "placements" in samples:
+            from paper_photos import place
+            place(samples,ax,"exchange",record["index"],x,y,3)
+            for i in range(n):
+                for j in range(n):
+                    box(ax, x+j*step, y+i*step, step-gap, step-gap, "none", sub, lw=0.42, zorder=4)
+        elif rgb is None:
             index_card(ax, record["index"], x, y, span, sub, n, 3)
         for i in range(n if rgb is not None else 0):
             for j in range(n):
@@ -426,15 +432,19 @@ def draw(out, family, desc, samples, audit):
         if not samples:
             index_card(a, k, x, y, w, border, 2, rank)
             return
-        raw = samples[str(k)]
-        a.imshow(
-            raw,
-            extent=(x, x + w, y + w, y),
-            origin="upper",
-            aspect="auto",
-            interpolation="bilinear",
-            zorder=rank,
-        )
+        if "placements" in samples:
+            from paper_photos import place
+            place(samples,a,"selection",k,x,y,rank)
+        else:
+            raw = samples[str(k)]
+            a.imshow(
+                raw,
+                extent=(x, x + w, y + w, y),
+                origin="upper",
+                aspect="auto",
+                interpolation="bilinear",
+                zorder=rank,
+            )
         for xx, yy in [(1, 0), (0, 1)]:
             path(
                 a,

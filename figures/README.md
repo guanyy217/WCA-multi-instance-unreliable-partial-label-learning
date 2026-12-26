@@ -4,7 +4,7 @@
 
 ## 运行
 
-实测环境为 Python 3.13.9、Matplotlib 3.11.0、NumPy 2.5.0、Pillow 12.3.0。建议使用独立 Python 环境。依赖安装完成后可离线运行。无需 GPU、LaTeX 或额外安装字体。
+实测环境为 Python 3.13.9、Matplotlib 3.11.0、NumPy 2.5.0、Pillow 12.3.0、PyMuPDF 1.28.2。建议使用独立 Python 环境。依赖安装完成后可离线运行。无需 GPU 或 LaTeX。
 
 ```bash
 python -m pip install -r requirements.txt
@@ -22,6 +22,18 @@ python reproduce.py --out ./plots
 |`checks.json`|图像模式、标注检查、候选集合、示例得分和参数统计|
 
 PDF 用于论文排版，PNG 便于直接查看，SVG 保留文本和矢量形状。不要使用 Python 的 `-O` 模式，程序中的断言会检查数据和坐标。
+
+## 用手头的论文 PDF 离线重画
+
+打开学生资料包中的 `figures` 文件夹，在这里运行命令。程序从上一级的本地论文中取出 8 个样本在图 1 和图 2 中的 17 处缩略照片。两图中同一照片可能按不同尺寸展示。无需为这一步另下训练集。只拿到 GitHub 代码时，请将路径改为本人有权使用且包含对应插图的论文 PDF。
+
+~~~bash
+python reproduce.py --out paper --photo-pdf ../论文.pdf --original-font
+~~~
+
+没有 Times New Roman 时去掉 `--original-font`。如果 PDF 经过压缩或照片有变化，程序会停止并提示改用原稿或官方数据。照片缩略图保留排版时的采样，重新裁切原图时请使用下节的方法。
+
+`data/photo_boxes.csv` 记录每处样本的编号、版面位置、像素尺寸、像素对齐偏移和 RGB 摘要。透明的分块间隙另有透明度摘要。程序只读取与摘要匹配的照片资源，所有文字、图框、连线、候选集和曲线均用代码重新绘制。不会用论文截图生成新图，也不会联网。图 3 只读取数值记录。
 
 ## 用原始照片重绘
 
