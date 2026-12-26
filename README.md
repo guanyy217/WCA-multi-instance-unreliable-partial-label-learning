@@ -1,5 +1,19 @@
 # WCA · Multi-Instance Unreliable Partial-Label Learning
 
+## Reproduce the figures
+
+[绘图代码、数据和中文说明](figures/README.md) · [Plotting inputs and Python scripts](figures/)
+
+Use a separate Python environment for the plotting dependencies. From the repository root, run
+
+~~~bash
+python -m pip install -r figures/requirements.txt
+python figures/reproduce.py --out plots
+~~~
+
+For the original photographs, see the local input options in the figure guide. The default offline example uses editable diagrams in their place.
+
+
 Source for *Can Unreliable Candidate Labels Rank Multi-Instance Classifiers?* The implementation includes width-adjusted candidate agreement, the graph learner, the candidate-supervised encoder, and four-fold model selection.
 
 ## Reproduce Figure 3
