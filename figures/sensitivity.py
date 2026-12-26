@@ -70,16 +70,16 @@ def draw(data, out, family):
             "axes.labelpad": 1.5,
         }
     )
-    fig, axs = plt.subplots(2, 3, figsize=(3.49, 2.97))
-    fig.subplots_adjust(left=0.113, right=0.987, top=0.818, bottom=0.105, wspace=0.182, hspace=0.83)
+    fig, axs = plt.subplots(2, 3, figsize=(3.49, 3.13))
+    fig.subplots_adjust(left=0.124, right=0.987, top=0.831, bottom=0.109, wspace=0.157, hspace=0.739)
     ticks_seen = []
     record = []
     variants = [0.0, 0.4]
     styles2 = [
-        ("tab:blue", "o", "-", 4.2, "white"),
-        ("tab:orange", "x", "--", 3.45, "none"),
-        ("tab:green", "^", "-.", 2.7, "tab:green"),
-        ("tab:red", "D", "-", 2.85, "white"),
+        ("tab:blue", "o", "-", 4.55, "white"),
+        ("tab:orange", "x", "--", 3.8, "none"),
+        ("tab:green", "^", "-.", 3.05, "tab:green"),
+        ("tab:red", "D", ":", 3.45, "white"),
     ]
     for i, rr in enumerate(variants):
         for j, ticks in enumerate(TICKS):
@@ -88,14 +88,14 @@ def draw(data, out, family):
             ax.spines[["top", "right"]].set_visible(False)
             ax.set_axisbelow(True)
             ax.grid(axis="y", color="#d3d3d3", linewidth=0.38)
-            ax.set_ylim(0, 106)
-            ax.set_yticks([0, 20, 40, 60, 80, 100])
-            ax.tick_params(axis="both", labelsize=6.85, length=1.65, width=0.48, pad=1.5)
+            ax.set_ylim(0, 107)
+            ax.set_yticks([0, 25, 50, 75, 100])
+            ax.tick_params(axis="both", labelsize=7.45, length=1.65, width=0.48, pad=1.5)
             if j > 0:
                 ax.tick_params(axis="y", labelleft=False)
             tag = "(" + chr(97 + i * 3 + j) + ")"
-            title = [r"Neighbors $k$", r"Temperature $T$", r"Depth $D$"][j]
-            ax.set_xlabel(r"$\mathbf{" + tag + r"}$ " + title, fontsize=7.55, labelpad=1.7)
+            title = [r"$k$ level", r"Temperature $T$", r"Depth $D$"][j]
+            ax.set_xlabel(r"$\mathbf{" + tag + r"}$ " + title, fontsize=8.0, labelpad=1.7)
             ax.set_xticks(positions, [f"{v:g}" for v in ticks])
             ax.set_xlim(-0.38, len(ticks) - 0.62)
             ax.xaxis.set_minor_locator(mt.NullLocator())
@@ -112,16 +112,30 @@ def draw(data, out, family):
                     positions,
                     ys,
                     color=col,
-                    linewidth=0.86,
+                    linewidth=1.04,
                     linestyle=ls,
                     marker=mark,
                     markersize=ms,
-                    markeredgewidth=0.82,
+                    markeredgewidth=0.89,
                     markeredgecolor=col,
                     markerfacecolor=face,
                     label=lab,
                     zorder=3 + idx,
                 )
+                # Only label endpoint changes discussed in the text. Use unrounded measurements.
+                changes = {
+                    ("(b)", "r3"): (64, "r3"),
+                    ("(b)", "CRC-SIFT"): (17, "SIFT"),
+                    ("(c)", "r3"): (57, "r3"),
+                    ("(f)", "r3"): (49, "r3"),
+                }
+                if (tag, v) in changes:
+                    vertical, short = changes[tag, v]
+                    delta = ys[-1] - ys[0]
+                    note = f"{short} {delta:+.2f}".replace("-", "−")
+                    ax.text((len(ticks) - 1) / 2, vertical, note,
+                            ha="center", va="center", fontsize=7.35, color="black",
+                            bbox=dict(facecolor="white", edgecolor="none", pad=0.2), zorder=8)
             assert len(ax.lines) == 4 and all(
                 np.array_equal(line.get_xdata(), positions) for line in ax.lines
             )
@@ -136,7 +150,7 @@ def draw(data, out, family):
         bbox_to_anchor=(0.50, 0.994),
         borderaxespad=0,
         borderpad=0.15,
-        fontsize=7.28,
+        fontsize=7.85,
         ncol=4,
         columnspacing=1.0,
         handlelength=1.53,
@@ -144,15 +158,15 @@ def draw(data, out, family):
         markerscale=1.05,
     )
     for i, rate in enumerate(("0%", "40%")):
-        yc = axs[i, 1].get_position().y1 + 0.045
+        yc = axs[i, 1].get_position().y1 + 0.041
         name = f"{rate} true-label omission in training"
-        fig.text(0.545, yc, name, fontsize=8.65, fontweight="bold", ha="center", va="center")
+        fig.text(0.545, yc, name, fontsize=8.95, fontweight="bold", ha="center", va="center")
         for x1, x2 in ((0.113, 0.267), (0.822, 0.987)):
             fig.add_artist(
                 Line2D([x1, x2], [yc, yc], transform=fig.transFigure, color="#737373", lw=0.55)
             )
     fig.text(
-        0.020, 0.466, "Test accuracy (%)", rotation=90, fontsize=8.05, ha="center", va="center"
+        0.017, 0.466, "Test accuracy (%)", rotation=90, fontsize=8.05, ha="center", va="center"
     )
     fig.canvas.draw()
     ren = fig.canvas.get_renderer()

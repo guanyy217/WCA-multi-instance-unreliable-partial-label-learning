@@ -539,33 +539,29 @@ def draw(out, family, desc, samples, audit):
         face(a, 456, y + 40, 36, 17, fc2, color, 0.66, 8.5)
         label(a, 474, y + 48.3, str(exact[i]), 10.75, True)
     face(a, 1, 163, 512, 61, white, violet, 0.92, 5, (3.5, 2), 0.35)
-    label(a, 257, 172, "(c) Aggregate held-out scores and classify a new bag", 10.5, True)
-    # Cross-fitting, per-configuration sum, tolerance rule, full fit and prediction.
+    label(a, 257, 171, "(c) Choose one configuration from the training folds and refit it", 10.2, True)
     for j in range(4):
         for i in range(4):
-            box(
-                a,
-                9 + 6.4 * i,
-                188 + 6.4 * j,
-                5.3,
-                5.3,
-                amber if i == j else sky,
-                ochre if i == j else navy,
-                lw=0.36,
-            )
-    label(a, 64, 194, "Rotate over", 8.85, True)
-    label(a, 64, 206, "four folds", 8.85, True)
-    arr(a, [(89, 200), (99, 200)], ink, 0.9, 3.85)
-    face(a, 100, 182, 104, 36, lime, leaf, 0.73, 3)
-    label(a, 152, 190, "WCA", 9.8, True, leaf)
-    label(a, 152, 201, "Sum bag scores for", 8.85)
-    label(a, 152, 211, "each configuration", 8.85)
-    arr(a, [(205, 200), (215, 200)], ink, 0.86, 3.85)
-    face(a, 216, 182, 104, 36, warm, ochre, 0.7, 3)
-    label(a, 268, 190, "Within tolerance", 9.15, True)
-    label(a, 268, 201, "Prefer graphs, then", 8.8)
-    label(a, 268, 211, "shorter paths", 8.8)
-    arr(a, [(321, 200), (331, 200)], ink, 0.86, 3.85)
+            box(a, 7 + 5.5 * i, 189 + 5.5 * j, 4.6, 4.6,
+                amber if i == j else sky, ochre if i == j else navy, lw=0.39)
+    label(a, 48, 194, "Four", 8.75, True)
+    label(a, 48, 205, "folds", 8.75, True)
+    arr(a, [(62, 200), (72, 200)], ink, 0.9, 3.5)
+    face(a, 73, 181, 83, 37, lime, leaf, 0.73, 3)
+    label(a, 114.5, 189, "Sum bag scores", 9.15, True, leaf)
+    label(a, 114.5, 200, "A, C: Coverage", 8.7)
+    label(a, 114.5, 211, "B, D: WCA", 8.7)
+    # The upper and lower branches are alternatives. Both reuse the same scores.
+    path(a, [(156.8, 200), (163, 200)], ink, 0.8)
+    for y in (187, 209):
+        arr(a, [(163, 200), (163, y), (170, y)], ink, 0.83, 3.3)
+    face(a, 171, 179.8, 144, 14.2, ice, navy, 0.73, 2.7)
+    label(a, 243, 187, "A, B   First maximum", 9.3, True, navy)
+    face(a, 171, 196.8, 144, 24, warm, ochre, 0.73, 2.7)
+    label(a, 243, 203.7, "C, D   Within tolerance", 9.0, True)
+    label(a, 243, 214.2, "Graph first, then depth, then index", 8.45)
+    path(a, [(316, 187), (323, 187), (323, 209), (316, 209)], ink, 0.83)
+    arr(a, [(323, 200), (331, 200)], ink, 0.86, 3.55)
     face(a, 332, 182, 79, 36, lav, violet, 0.7, 3)
     label(a, 371.5, 190, "Refit on all", 8.9, True)
     label(a, 371.5, 201, "training bags", 8.9, True)
@@ -583,6 +579,7 @@ def draw(out, family, desc, samples, audit):
     audit["fig2"] = {
         "width_pt": TW,
         "validation_bag": 543,
+        "selection": {"A": "coverage max", "B": "WCA max", "C": "coverage + priority", "D": "WCA + priority"},
         "peers": ks,
         "illustrative_predictions": pred,
         "sets": [own, *peers],
