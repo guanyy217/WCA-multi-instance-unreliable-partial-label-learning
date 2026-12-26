@@ -70,6 +70,8 @@ python reproduce.py --out ../local-plots --photos ../inputs/cifar-10-python.tar.
 
 ## 图 3 的原始计数和统计
 
+图 3 来自早期独立的图模型单因素扫描。正文表 1 至表 3 使用另一批统一的 380 个配置，配置选择只读取训练折的候选和预测。该图不表示 380 个配置的测试曲线，也没有把主表选出的配置固定为图中的参考点。
+
 `data/sensitivity_splits.csv` 每行记录一套已完成的实验划分。每个设置恰有十行。以 `series, rho, k, T, D` 为键分组，计数保持整数，不需要从曲线反推。
 
 |字段|含义|
