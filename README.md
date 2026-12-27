@@ -49,6 +49,22 @@ Run `python -m unittest -v test_selection` to check the grid order, score defini
 
 For the earlier family-specific search, `wca.paper_grid("MNIST")` still gives 12 graphs and one encoder. Setting `extended_encoder_rates=True` adds two more encoder settings to that earlier search.
 
+## Check train/test instance overlap
+
+The paper splits bags. Distinct bags can still contain identical instance vectors. Section 4.2 reports a post hoc scoring check. Run it from the repository root with the standard library alone.
+
+~~~bash
+python check_overlap.py
+~~~
+
+The [overlap counts](data/instance_overlap.csv) count a bag once per split, without multiplying by the number of candidate widths or omission rates. An instance is seen if its unstandardized feature row exactly matches any row in a training bag in that split. The same-bag count also requires the same multiset of rows. Each of the four CRC views is listed separately.
+
+- All vectors in 1,135 of 3,900 Birdsong test-bag occurrences appear in the corresponding training split. No entire Birdsong bag has a matching multiset.
+- In SIVAL one pair of bags with identical features crosses the train/test boundary in three of ten splits. These account for 3 of 4,500 test-bag occurrences.
+- [Paired correct counts](data/retained_scores.csv) give the denominator and correct predictions for rules A and D before and after excluding test bags with no unseen vector. For each condition and split, divide the correct-count difference by its own denominator. Average over the 80 conditions and then the ten split indices. The overall D minus A gap goes from −1.086 to −1.161 percentage points. Predictions, selected configurations and training sets stay fixed. Partial overlap remains.
+
+After preparing the MNIST example below, run `python check_overlap.py --mnist` to check all ten MNIST-MIPL r3 splits directly from the instance vectors. The counts for other sources are aggregates. The repository does not redistribute their feature files or individual evaluation labels.
+
 ## Reproduce three points from Figure 3
 
 The MNIST-MIPL r3 example contains 500 bags in five classes. These three settings show the zero-omission curve in Figure 3(a–b). Each uses the ten original 350/150 stratified splits.
@@ -73,3 +89,16 @@ python reproduce.py
 ```
 
 The download selects the author's r3 MAT file. The data preparation command also accepts the author's MNIST-MIPL ZIP. It verifies the source file, splits, and candidate sets, then separates scoring labels from inputs. The runner saves predictions before loading scoring labels and checks the correct count on each split. Use `--fold 1` for the first split or `--out` to save a new run. Figure 3 is verified with the default CUDA device. See [data source and terms](DATA.md).
+
+## CPU and CUDA comparisons for Figure 3
+
+The reference counts in `reproduce.py` use the CUDA setup above. The program keeps that strict check even with `--device cpu`. On our Windows test host the CPU produced 94.47%, 88.07% and 75.73% in the order shown in the table. Twenty of the thirty split-level correct counts differed from the CUDA references. A difference is reported as a failed check. Keep the output `scores.csv` for inspection.
+
+To inspect why, run this after preparing the features on a host with both devices.
+
+~~~bash
+python compare_neighbors.py --fold 1
+python compare_neighbors.py
+~~~
+
+In our ten-split comparison, 31 of 4,500 predicted classes changed across devices. Keeping the neighbor lists fixed while changing the propagation device changed zero predictions. Changing the neighbor lists with propagation fixed reproduced all 31 differences. The ranking step includes feature computation, distance calculation and nearest-neighbor selection. This check does not distinguish their individual effects. It uses only the three graph settings above. Counts can differ on other systems.

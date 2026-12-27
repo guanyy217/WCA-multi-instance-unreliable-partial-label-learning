@@ -72,6 +72,14 @@ python figures/reproduce.py --out paper --photo-pdf 论文.pdf --original-font
 
 用图 1 的样本表、[照片位置与校验值](figures/data/photo_boxes.csv)、[照片读取程序](figures/paper_photos.py)和 [diagrams.py](figures/diagrams.py)。分三步画出留出预测、背景扣分、汇总后重拟合。留出 543，以 18476、575、40 为参照。预测鹿和马都命中，背景出现次数分别为 0 和 2，分数分别为 1 和 1/3。图中两种预测是算例，不能写成模型实测输出。
 
+### 第 4.2 节 · 同一实例会不会同时出现在训练包和测试包中
+
+从根目录运行 `python check_overlap.py`。先看[每次划分的重合计数](data/instance_overlap.csv)。一个测试包中，每个实例都能在训练集中找到，并不意味着训练集中存在与该包完全相同的包。Birdsong 和 SIVAL 正好说明这两种情形。统计时同一划分内不重复累加 r1 至 r3 和五档遗漏率。
+
+再看[两个规则的正确包数](data/retained_scores.csv)。在每个条件和划分内先把 D 与 A 的正确数之差除以相应测试包数，再对 80 个条件和 10 次划分取平均。只给至少有一个新实例的包计分后，差距由 −1.086 变为 −1.161 个百分点。说明这次检查沿用了原预测，也说明为什么它不能证明训练和测试实例完全分离。
+
+准备好 MNIST-MIPL r3 后，可执行 `python check_overlap.py --mnist` 从特征复算十次划分。图 3 的精确核对采用指定的 CUDA 环境。若换 CPU 后出现差异，保留输出和运行环境，用[设备对照程序](compare_neighbors.py)在有 CUDA 的机器上分别固定邻居列表或传播设备。不要改参考值。
+
 ### 图 3 · 从每次正确包数还原六个子图
 
 读 [sensitivity_splits.csv](figures/data/sensitivity_splits.csv)，参照 [sensitivity.py](figures/sensitivity.py)。按 `series, rho, k, T, D` 分组，每次先算 `100 × correct / test_bags`，再对十次取均值和总体标准差。以 `(64, 1, 2)` 为参考，每列只改一个参数。两行对应遗漏率 0 和 40%。保留真实刻度，说明 k 是等距显示的离散选项。标注变化量用未舍入的右端均值减左端均值。
